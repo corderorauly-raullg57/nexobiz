@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NexoBiz 5.1 — Controla tu negocio de forma fácil e inteligente con 7 Agentes IA</title>
+<meta name="description" content="NexoBiz 5.1: software de ventas, compras, inventario, caja, informes y simulador con 7 asesores de IA (Ollama + FreeLLMAPI). Prueba GRATIS 15 días. Compara también con CuentaClara 3.0.">
+<style>
+  :root{
+    --azul:#062a5e; --azul2:#0a3a7c; --amarillo:#ffd60a; --verde:#28a745;
+    --texto:#12243f; --gris:#f4f7fb; --borde:#dce4f0; --rojo:#c0392b;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Arial,sans-serif}
+  html{scroll-behavior:smooth}
+  body{color:var(--texto);background:#fff;line-height:1.55}
+  img{max-width:100%;display:block}
+  .cont{max-width:1120px;margin:auto;padding:0 18px}
+
+  /* Barra superior fija */
+  .topbar{background:#041a3d;color:#fff;border-bottom:1px solid rgba(255,255,255,.12);position:sticky;top:0;z-index:90}
+  .topbar .wrap{max-width:1120px;margin:auto;padding:10px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .topbar .brand{font-weight:800;font-size:1.2rem;font-style:italic;color:#fff;text-decoration:none}
+  .topbar .brand span{color:var(--amarillo)}
+  .topbar nav{display:flex;gap:18px;flex-wrap:wrap}
+  .topbar nav a{color:#d8e6ff;text-decoration:none;font-weight:600;font-size:.92rem}
+  .topbar nav a:hover{color:var(--amarillo)}
+  .topbar .mini-btn{background:var(--amarillo);color:#062a5e;padding:8px 16px;border-radius:99px;font-weight:800;font-size:.88rem;text-decoration:none}
+
+  /* Imágenes de banner: completas y en proporción */
+  .foto{width:100%;height:auto;object-fit:contain;border-radius:16px;
+        box-shadow:0 8px 24px rgba(0,0,0,.25);margin:26px auto 0}
+
+  /* ===== HERO ===== */
+  .hero{background:linear-gradient(135deg,#041e46 0%,#0a3a7c 60%,#0d47a1 100%);color:#fff;padding:42px 0 54px;text-align:center}
+  .hero h1{font-size:clamp(2.2rem,6vw,3.6rem);font-style:italic;font-weight:800}
+  .hero h1 span{color:var(--amarillo)}
+  .hero h2{font-size:clamp(1.2rem,3.5vw,1.9rem);font-style:italic;margin-top:8px}
+  .hero h2 b{color:var(--amarillo)}
+  .hero p.sub{font-style:italic;font-size:clamp(1rem,2.6vw,1.3rem);margin-top:6px;opacity:.95}
+
+  .badge-trial{display:inline-block;background:var(--amarillo);color:#062a5e;font-weight:800;
+    font-size:clamp(.98rem,2.8vw,1.25rem);padding:12px 26px;border-radius:50px;margin:22px 0 6px;
+    box-shadow:0 6px 18px rgba(0,0,0,.35);animation:pulso 2s infinite}
+  @keyframes pulso{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
+
+  .modulos{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:24px}
+  .modulos div{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);
+    padding:9px 16px;border-radius:12px;font-weight:600;font-size:.95rem}
+  .ia-aviso{background:var(--amarillo);color:#062a5e;font-weight:700;display:inline-block;
+    padding:10px 22px;border-radius:10px;margin-top:22px}
+
+  .botones{margin-top:26px;display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;text-decoration:none;font-weight:800;
+    font-size:1.03rem;padding:14px 26px;border-radius:50px;transition:.2s;cursor:pointer;border:none}
+  .btn-wa{background:var(--verde);color:#fff}
+  .btn-wa:hover{background:#1e7e34;transform:translateY(-2px)}
+  .btn-amarillo{background:var(--amarillo);color:#062a5e;box-shadow:0 6px 18px rgba(255,214,10,.3)}
+  .btn-amarillo:hover{transform:translateY(-2px)}
+  .btn-azul{background:var(--azul);color:#fff}
+  .btn-azul:hover{background:var(--azul2);transform:translateY(-2px)}
+  .btn-borde{background:#fff;color:var(--azul);border:2px solid var(--azul)}
+  .btn-borde:hover{background:var(--gris);transform:translateY(-2px)}
+
+  /* ===== SECCIONES ===== */
+  section{padding:60px 0}
+  .gris{background:var(--gris)}
+  h3.titulo{font-size:clamp(1.6rem,4vw,2.3rem);font-style:italic;text-align:center;margin-bottom:12px;color:var(--azul)}
+  h3.titulo span{color:#e6a700}
+  p.bajada{text-align:center;max-width:740px;margin:0 auto 34px;color:#4a5d7a;font-size:1.05rem}
+
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:22px}
+  .tarjeta{background:#fff;border-radius:16px;padding:24px;box-shadow:0 4px 16px rgba(6,42,94,.08);border-top:4px solid var(--amarillo)}
+  .tarjeta li{list-style:none;padding:8px 0 8px 30px;position:relative;font-size:1.02rem}
+  .tarjeta li::before{content:"✔";position:absolute;left:0;color:var(--verde);font-weight:800}
+
+  /* ===== PRECIOS LANZAMIENTO VS NORMAL ===== */
+  .precios-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:22px;align-items:stretch}
+  .plan{background:#fff;border-radius:18px;padding:28px 24px;box-shadow:0 6px 22px rgba(6,42,94,.09);
+    border:1px solid var(--borde);display:flex;flex-direction:column;justify-content:space-between;position:relative}
+  .plan.destacado{border:3px solid var(--azul);transform:translateY(-4px);box-shadow:0 14px 32px rgba(6,42,94,.16)}
+  .cinta{position:absolute;top:-14px;right:20px;background:var(--amarillo);color:#062a5e;font-weight:800;
+    font-size:.8rem;padding:5px 14px;border-radius:99px;border:2px solid var(--azul)}
+  .plan h4{font-size:1.3rem;color:var(--azul);margin-bottom:4px}
+  .plan .desc{font-size:.92rem;color:#556987;margin-bottom:16px}
+  .precio-caja{background:var(--gris);border-radius:14px;padding:16px;margin-bottom:18px;text-align:center}
+  .plan.destacado .precio-caja{background:linear-gradient(135deg,#062a5e,#0d47a1);color:#fff}
+  .precio-normal{font-size:.92rem;text-decoration:line-through;opacity:.75;font-weight:700}
+  .precio-lanzamiento{font-size:2.3rem;font-weight:900;line-height:1.1;margin:4px 0;color:var(--azul)}
+  .plan.destacado .precio-lanzamiento{color:var(--amarillo)}
+  .precio-lanzamiento small{font-size:.95rem;font-weight:700}
+  .precio-nota{font-size:.84rem;font-weight:700;color:var(--verde)}
+  .plan.destacado .precio-nota{color:#b8f5c8}
+  .plan ul{margin-bottom:22px}
+  .plan li{list-style:none;padding:6px 0 6px 26px;position:relative;font-size:.95rem}
+  .plan li::before{content:"✔";position:absolute;left:0;color:var(--verde);font-weight:800}
+
+  /* ===== COMPARATIVA NEXOBIZ VS CUENTACLARA ===== */
+  .comp-wrap{overflow-x:auto;background:#fff;border-radius:18px;box-shadow:0 6px 22px rgba(6,42,94,.09);border:1px solid var(--borde)}
+  table.comp{width:100%;border-collapse:collapse;font-size:.96rem}
+  table.comp th{background:var(--azul);color:#fff;padding:15px 16px;text-align:left;font-size:1rem}
+  table.comp th:nth-child(2){background:#0d47a1;color:var(--amarillo)}
+  table.comp td{padding:13px 16px;border-bottom:1px solid var(--borde);vertical-align:top}
+  table.comp tr:nth-child(even) td{background:#f9fbff}
+  .dos-apps{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:22px;margin-top:28px}
+  .app-box{background:#fff;border-radius:18px;padding:26px;border:2px solid var(--borde);box-shadow:0 6px 20px rgba(6,42,94,.07)}
+  .app-box.nb{border-color:var(--azul)}
+  .app-box h4{font-size:1.3rem;color:var(--azul);margin-bottom:8px}
+  .app-box p{font-size:.96rem;color:#3c4f6b;margin-bottom:16px}
+
+  /* ===== FRANJA 15 DÍAS ===== */
+  .trial{background:linear-gradient(135deg,#041e46,#0d47a1);color:#fff;text-align:center}
+  .trial .caja{background:rgba(255,255,255,.08);border:2px dashed var(--amarillo);
+    border-radius:20px;padding:34px 22px;max-width:780px;margin:auto}
+  .trial h4{font-size:clamp(1.5rem,4vw,2.2rem);color:var(--amarillo);font-style:italic}
+  .trial p{margin-top:12px;font-size:1.08rem;line-height:1.6}
+  .trial .dias{font-size:clamp(2.4rem,7vw,3.6rem);font-weight:900;color:var(--amarillo);display:block;margin:6px 0}
+
+  /* ===== CREADOR ===== */
+  .creador{display:flex;flex-wrap:wrap;gap:30px;align-items:center;justify-content:center;text-align:left}
+  .creador img{width:min(280px,100%);height:auto;object-fit:contain;
+    border-radius:16px;box-shadow:0 8px 24px rgba(0,0,0,.2);background:#fff}
+  .creador div{max-width:540px}
+  .creador h4{color:var(--azul);font-size:1.5rem;margin-bottom:10px}
+
+  /* ===== CONTACTO FINAL ===== */
+  .contacto{background:var(--azul);color:#fff;text-align:center;padding:60px 0}
+  .contacto h3{font-size:clamp(1.6rem,4vw,2.2rem);font-style:italic;margin-bottom:8px}
+  .contacto .nota{color:var(--amarillo);font-weight:700;margin-bottom:26px;font-size:1.05rem}
+  .metodos{display:flex;gap:18px;justify-content:center;flex-wrap:wrap}
+  .metodo{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);
+    border-radius:16px;padding:22px 26px;min-width:260px;text-decoration:none;color:#fff;transition:.2s}
+  .metodo:hover{transform:translateY(-4px);background:rgba(255,255,255,.15)}
+  .metodo .icono{font-size:2rem}
+  .metodo b{display:block;font-size:1.25rem;margin:8px 0 2px}
+  .metodo span{opacity:.85;font-size:.95rem}
+  .pie{background:#041e46;color:#cfe0ff;text-align:center;padding:18px;font-size:.9rem}
+  .pie b{color:var(--amarillo)}
+
+  .flotante{position:fixed;bottom:20px;right:20px;background:var(--verde);color:#fff;
+    width:62px;height:62px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    font-size:2rem;text-decoration:none;box-shadow:0 6px 20px rgba(0,0,0,.35);z-index:99}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="wrap">
+    <a href="#" class="brand">📈 NexoBiz <span>5.1</span></a>
+    <nav>
+      <a href="#funciones">Funciones</a>
+      <a href="#precios">Precios</a>
+      <a href="#comparativa">NexoBiz vs CuentaClara</a>
+      <a href="#descarga">Descargar</a>
+    </nav>
+    <a class="mini-btn" href="https://mega.nz/file/j1BCXbKK#hlCOCpW0iwp6fLpdVFL_phc9gYnrSp2jRq0SbpONDwA" target="_blank" rel="noopener">⬇️ Descargar Gratis</a>
+  </div>
+</div>
+
+<!-- ===== PORTADA ===== -->
+<header class="hero">
+  <div class="cont">
+    <h1>📈 NexoBiz <span>5.1</span></h1>
+    <h2>Controla tu negocio <br><b>de forma fácil e inteligente</b></h2>
+    <p class="sub">Sin saber contabilidad ni economía · Desarrollado por HiSpaNet</p>
+
+    <div class="badge-trial">🎁 PRUEBA GRATIS 15 DÍAS — evalúa todo su potencial, sin pagar nada</div>
+
+    <div class="modulos">
+      <div>🛒 Ventas</div><div>📦 Compras</div><div>🗃️ Inventario</div>
+      <div>💰 Gastos</div><div>🏪 Caja y Arqueos</div><div>📊 Informes y Simulador</div>
+    </div>
+
+    <div class="ia-aviso">✅ Con 7 Asesores Virtuales (IA) que te guían y dan consejos</div>
+
+    <img class="foto" src="hero.jpg" alt="NexoBiz 5.1 — panel de control del negocio">
+
+    <div class="botones">
+      <a class="btn btn-amarillo" href="https://mega.nz/file/j1BCXbKK#hlCOCpW0iwp6fLpdVFL_phc9gYnrSp2jRq0SbpONDwA" target="_blank" rel="noopener">⬇️ Descargar NexoBiz 5.1 en MEGA (15 días gratis)</a>
+      <a class="btn btn-wa" href="https://wa.me/5355081288?text=Hola%20HiSpaNet%2C%20quiero%20informaci%C3%B3n%20sobre%20NexoBiz%205.1" target="_blank" rel="noopener">💬 Escribir por WhatsApp</a>
+    </div>
+  </div>
+</header>
+
+<!-- ===== ¿QUÉ PUEDES HACER? ===== -->
+<section id="funciones" class="gris">
+  <div class="cont">
+    <h3 class="titulo">¿Qué puedes hacer con <span>NexoBiz 5.1</span>?</h3>
+    <p class="bajada">Todo el control operativo y financiero de tu negocio con respaldo en disco, copias diarias automáticas e inteligencia artificial híbrida (Ollama local + FreeLLMAPI).</p>
+    <div class="grid">
+      <div class="tarjeta">
+        <li>Registrar <b>ventas, compras</b> y gastos</li>
+        <li>Controlar <b>inventario, kardex</b> y stock ABC</li>
+        <li>Saber cuánto <b>ganas</b> realmente</li>
+      </div>
+      <div class="tarjeta">
+        <li>Gestionar <b>cobros y pagos</b> con WhatsApp</li>
+        <li>Simular escenarios: <b>"¿Qué pasa si…"</b></li>
+        <li>Reunir un <b>Consejo de 7 Agentes IA</b></li>
+      </div>
+      <div class="tarjeta">
+        <li>⏱️ <b>Fácil</b> de usar (arranque en 1 clic)</li>
+        <li>🚀 <b>Guardado en disco</b> + copias diarias</li>
+        <li>🛡️ <b>Auditoría antifraude</b> y arqueos de caja</li>
+      </div>
+    </div>
+    <img class="foto" src="robot.jpg" alt="Asesores virtuales con IA de NexoBiz 5.1">
+  </div>
+</section>
+
+<!-- ===== PRECIOS DE LANZAMIENTO VS NORMAL ===== -->
+<section id="precios">
+  <div class="cont">
+    <h3 class="titulo">Precios de <span>Lanzamiento</span> por tiempo limitado</h3>
+    <p class="bajada">Pruébalo <b>15 días gratis</b> con tus datos reales antes de pagar. Puedes abonar en <b>USD, USDT/TRX o su equivalente en CUP</b> a la tasa del día.</p>
+
+    <div class="precios-grid">
+      <div class="plan">
+        <div>
+          <h4>Plan Mensual</h4>
+          <p class="desc">Ideal para comenzar mes a mes sin compromisos largos</p>
+          <div class="precio-caja">
+            <div class="precio-normal">Precio normal: 8 USD / mes</div>
+            <div class="precio-lanzamiento">5 USD <small>/ mes</small></div>
+            <div class="precio-nota">Oferta de lanzamiento · o equivalente en CUP</div>
+          </div>
+          <ul>
+            <li>Todos los módulos y los 7 Agentes IA</li>
+            <li>15 días de prueba gratis previos</li>
+            <li>Licencia vinculada a 1 computadora</li>
+            <li>Soporte directo por WhatsApp</li>
+          </ul>
+        </div>
+        <a class="btn btn-borde" href="https://wa.me/5355081288?text=Hola%20HiSpaNet%2C%20quiero%20el%20Plan%20Mensual%20de%20lanzamiento%20(5%20USD)%20de%20NexoBiz%205.1" target="_blank" rel="noopener">Solicitar Plan Mensual</a>
+      </div>
+
+      <div class="plan destacado">
+        <div class="cinta">⭐ Más recomendado · Ahorras 37 %</div>
+        <div>
+          <h4>Licencia Anual</h4>
+          <p class="desc">Un año completo de dirección económica y control total</p>
+          <div class="precio-caja">
+            <div class="precio-normal">Precio normal: 40 USD / año</div>
+            <div class="precio-lanzamiento">25 USD <small>/ año</small></div>
+            <div class="precio-nota">Oferta de lanzamiento · o equivalente en CUP</div>
+          </div>
+          <ul>
+            <li>365 días de uso completo + actualizaciones</li>
+            <li>Consejo de 7 Agentes IA + Chat con el Director</li>
+            <li>Simulador "¿Qué pasa si…?" y análisis ABC</li>
+            <li>Guardado en disco + copias diarias automáticas</li>
+            <li>Soporte prioritario paso a paso</li>
+          </ul>
+        </div>
+        <a class="btn btn-amarillo" href="https://wa.me/5355081288?text=Hola%20HiSpaNet%2C%20quiero%20la%20Licencia%20Anual%20de%20lanzamiento%20(25%20USD)%20de%20NexoBiz%205.1" target="_blank" rel="noopener">Adquirir Licencia Anual</a>
+      </div>
+
+      <div class="plan">
+        <div>
+          <h4>Licencia Permanente</h4>
+          <p class="desc">Un solo pago único para toda la vida, sin renovaciones</p>
+          <div class="precio-caja">
+            <div class="precio-normal">Precio normal: 70 USD pago único</div>
+            <div class="precio-lanzamiento">45 USD <small>único</small></div>
+            <div class="precio-nota">Oferta de lanzamiento · o equivalente en CUP</div>
+          </div>
+          <ul>
+            <li>Licencia sin fecha de vencimiento</li>
+            <li>Control total de ventas, caja, inventario y agentes</li>
+            <li>Tutorial completo y guía de instalación IA</li>
+            <li>Funciona 100 % offline con Ollama local</li>
+            <li>Soporte directo con su creador</li>
+          </ul>
+        </div>
+        <a class="btn btn-azul" href="https://wa.me/5355081288?text=Hola%20HiSpaNet%2C%20quiero%20la%20Licencia%20Permanente%20de%20lanzamiento%20(45%20USD)%20de%20NexoBiz%205.1" target="_blank" rel="noopener">Adquirir Licencia Permanente</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== COMPARACIÓN: NEXOBIZ 5.1 VS CUENTACLARA 3.0 ===== -->
+<section id="comparativa" class="gris">
+  <div class="cont">
+    <h3 class="titulo">¿Cuál elegir? <span>NexoBiz 5.1</span> vs <span>CuentaClara 3.0</span></h3>
+    <p class="bajada">Ambos sistemas fueron creados por <b>HiSpaNet</b> con <b>15 días de prueba gratuita</b> y funcionamiento sin internet. Elige el que mejor se adapte a tu forma de trabajar (¡puedes descargar y probar ambos!).</p>
+
+    <div class="comp-wrap">
+      <table class="comp">
+        <thead>
+          <tr>
+            <th>Característica</th>
+            <th>🧭 NexoBiz 5.1 (Dirección e IA Multiagente)</th>
+            <th>📒 CuentaClara 3.0 (Mostrador, Tickets y ONAT)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><b>Enfoque principal</b></td>
+            <td>Dirección económica, análisis estratégico, simulador de escenarios y toma de decisiones guiada.</td>
+            <td>Operación rápida de punto de venta (POS), facturación, tickets térmicos y control fiscal ONAT.</td>
+          </tr>
+          <tr>
+            <td><b>Inteligencia Artificial</b></td>
+            <td><b>Consejo de 7 Agentes IA</b> (Director General + 6 especialistas) con chat interactivo y piloto automático.</td>
+            <td><b>Asesor IA integrado</b> con diagnósticos listos e informe diario resumido para WhatsApp.</td>
+          </tr>
+          <tr>
+            <td><b>Instalación y uso</b></td>
+            <td>Paquete completo con lanzador (<code>lanzar_nexobiz.bat</code>), servidor local y copias diarias automáticas en disco.</td>
+            <td><b>Un solo archivo HTML portátil</b> (<code>Cuentaclara.html</code>) que abre directo en Chrome o Edge con doble clic.</td>
+          </tr>
+          <tr>
+            <td><b>Funciones exclusivas</b></td>
+            <td>Simulador <i>"¿Qué pasa si…?"</i>, análisis ABC automático, bandeja de decisiones ejecutables en 1 clic.</td>
+            <td>Impresión de tickets 58/80 mm, facturas con importe en letras, nómina y cálculo de impuestos MIPYME/TCP.</td>
+          </tr>
+          <tr>
+            <td><b>Precio de lanzamiento</b></td>
+            <td><b>5 USD</b> mes · <b>25 USD</b> año · <b>45 USD</b> permanente</td>
+            <td><b>3 USD</b> mes · <b>15 USD</b> año · <b>30 USD</b> permanente</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="dos-apps">
+      <div class="app-box nb">
+        <h4>🧭 Descargar NexoBiz 5.1 (.zip)</h4>
+        <p>Ideal si buscas un <b>equipo de 7 asesores de IA</b>, simulador financiero, análisis ABC y respaldo automático diario en disco.</p>
+        <a class="btn btn-amarillo" style="width:100%" href="https://mega.nz/file/j1BCXbKK#hlCOCpW0iwp6fLpdVFL_phc9gYnrSp2jRq0SbpONDwA" target="_blank" rel="noopener">⬇️ Descargar NexoBiz 5.1 en MEGA</a>
+      </div>
+      <div class="app-box">
+        <h4>📒 Descargar CuentaClara 3.0 (.html)</h4>
+        <p>Ideal si prefieres <b>un solo archivo ultrarrápido</b> para caja registradora, tickets térmicos, facturas, nómina e impuestos ONAT.</p>
+        <a class="btn btn-azul" style="width:100%" href="https://mega.nz/file/Ps4lxZ5Q#sMRzYDNVSRIWO6sP4S9Rs6dPDU5ro5BtOMgPUhvrSyY" target="_blank" rel="noopener">⬇️ Descargar CuentaClara 3.0 en MEGA</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== FRANJA 15 DÍAS GRATIS ===== -->
+<section class="trial">
+  <div class="cont">
+    <div class="caja">
+      <h4>⏳ ¿Aún lo estás pensando?</h4>
+      <span class="dias">15 DÍAS GRATIS</span>
+      <p>Tanto <b>NexoBiz 5.1</b> como <b>CuentaClara 3.0</b> incluyen <b>15 días de prueba gratuita completa</b> desde el momento en que los abres en tu PC. Registra tus ventas reales, prueba los informes y la IA. <b>Solo pagas si te convence.</b></p>
+      <div class="botones">
+        <a class="btn btn-wa" href="https://wa.me/5355081288?text=Hola%20Rauly%2C%20ya%20descargu%C3%A9%20el%20sistema%20y%20quiero%20m%C3%A1s%20informaci%C3%B3n" target="_blank" rel="noopener">💬 Consultar por WhatsApp</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== DESCARGA ===== -->
+<section id="descarga" class="gris">
+  <div class="cont" style="text-align:center">
+    <h3 class="titulo">Empieza hoy con <span>NexoBiz 5.1</span></h3>
+    <p style="font-style:italic;color:#e6a700;font-weight:700;font-size:1.15rem">Tu aliado perfecto para una gestión profesional</p>
+    <div class="grid" style="max-width:620px;margin:26px auto;text-align:left">
+      <div class="tarjeta">
+        <li>Configuración sencilla con lanzador <code>lanzar_nexobiz.bat</code></li>
+        <li>Instalador incluido para Ollama + Qwen2.5:7b y FreeLLMAPI</li>
+        <li>Informes en tiempo real y simulador financiero</li>
+        <li>Tutorial completo paso a paso dentro del paquete</li>
+      </div>
+    </div>
+    <img class="foto" src="cta.jpg" alt="Haz crecer tu negocio con NexoBiz 5.1" style="max-width:820px">
+    <div class="botones">
+      <a class="btn btn-amarillo" style="font-size:1.15rem" href="https://mega.nz/file/j1BCXbKK#hlCOCpW0iwp6fLpdVFL_phc9gYnrSp2jRq0SbpONDwA" target="_blank" rel="noopener">⬇️ Descargar NexoBiz 5.1 (.zip) — GRATIS 15 días</a>
+      <a class="btn btn-borde" style="font-size:1.05rem" href="https://mega.nz/file/Ps4lxZ5Q#sMRzYDNVSRIWO6sP4S9Rs6dPDU5ro5BtOMgPUhvrSyY" target="_blank" rel="noopener">📒 Probar también CuentaClara 3.0</a>
+    </div>
+  </div>
+</section>
+
+<!-- ===== CREADOR ===== -->
+<section>
+  <div class="cont">
+    <h3 class="titulo">Conoce a su <span>creador</span></h3>
+    <div class="creador">
+      <img src="creador.jpg" alt="Rauly Cordero, creador de NexoBiz y CuentaClara">
+      <div>
+        <h4>Rauly Cordero · HiSpaNet</h4>
+        <p>Desarrollador de <b>NexoBiz 5.1</b> y <b>CuentaClara 3.0</b>, soluciones creadas para pequeños y medianos negocios que necesitan controlar sus ventas, inventario y finanzas <b>sin saber contabilidad</b>, apoyándose en inteligencia artificial real.</p>
+        <p style="margin-top:12px">¿Preguntas, soporte o activación de licencia? Escríbeme directamente por WhatsApp o correo.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== CONTACTO FINAL ===== -->
+<section class="contacto">
+  <div class="cont">
+    <h3>📞 Contáctame directamente</h3>
+    <p class="nota">Recuerda: tienes 15 días de prueba GRATIS en ambas aplicaciones 🎁</p>
+    <div class="metodos">
+      <a class="metodo" href="https://wa.me/5355081288?text=Hola%20Rauly%2C%20me%20interesa%20NexoBiz%205.1" target="_blank" rel="noopener">
+        <div class="icono">💬</div>
+        <b>WhatsApp: 5355081288</b>
+        <span>+53 5 508 1288 — respuesta directa</span>
+      </a>
+      <a class="metodo" href="mailto:corderorauly@gmail.com?subject=Inter%C3%A9s%20en%20NexoBiz%205.1">
+        <div class="icono">📧</div>
+        <b>corderorauly@gmail.com</b>
+        <span>Escríbeme tu consulta o solicitud</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<footer class="pie">
+  © 2026 <b>HiSpaNet</b> · NexoBiz 5.1 y CuentaClara 3.0 — <b>Prueba gratis 15 días</b> · WhatsApp 5355081288 · corderorauly@gmail.com
+</footer>
+
+<a class="flotante" href="https://wa.me/5355081288?text=Hola%20Rauly%2C%20quiero%20informaci%C3%B3n%20sobre%20NexoBiz%205.1" target="_blank" rel="noopener" title="Escríbeme por WhatsApp">💬</a>
+
+</body>
+</html>
